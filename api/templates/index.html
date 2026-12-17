@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amazon Beauty Recommender — Interactive Walkthrough</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-muted: #f0eee8;
+      --border: #e2dfd7;
+      --border-strong: #c9c4b8;
+      --ink: #18181b;
+      --ink-muted: #52525b;
+      --ink-soft: #71717a;
+      --accent: #0e6e55;
+      --accent-hover: #0a5642;
+      --accent-soft: #e8f3ef;
+      --accent-border: #b7dbd0;
+      --warm: #9a5b13;
+      --warm-soft: #fbf3e8;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px 72px;
+    }
+
+    /* Header */
+    header {
+      padding: 28px 0 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(26px, 3vw, 34px);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-top: 6px;
+      max-width: 620px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #a1a1aa;
+    }
+
+    .status-dot.ok { background: var(--accent); }
+
+    .btn-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 8px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .btn-link:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-muted);
+    }
+
+    /* Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 24px 0 28px;
+    }
+
+    @media (max-width: 780px) {
+      .stepper { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .step-tab {
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      font-family: inherit;
+    }
+
+    .step-tab:hover {
+      border-color: var(--border-strong);
+    }
+
+    .step-tab.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-soft);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .step-tab.active .step-num { color: var(--accent); font-weight: 500; }
+
+    .step-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      display: block;
+    }
+
+    .step-kpi {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Main Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    /* Guide Column */
+    .guide-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      position: sticky;
+      top: 20px;
+    }
+
+    .guide-panel h2 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+
+    .guide-block {
+      padding-top: 14px;
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .guide-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+
+    .guide-text {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    .kpi-box {
+      background: var(--surface-muted);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 0 6px 6px 0;
+      font-size: 13px;
+      color: var(--ink);
+      margin-top: 8px;
+    }
+
+    .control-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .preset-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+
+    /* Output Column */
+    .output-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .telemetry-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .endpoint-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--ink);
+      background: var(--surface-muted);
+      padding: 3px 8px;
+      border-radius: 5px;
+      word-break: break-all;
+    }
+
+    .latency-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 3px 9px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    .context-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .rfm-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .rfm-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .metric-cell {
+      background: var(--surface-muted);
+      border-radius: 7px;
+      padding: 9px 11px;
+    }
+
+    .metric-cell .m-label {
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+
+    .metric-cell .m-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .action-note {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--warm);
+      background: var(--warm-soft);
+      padding: 9px 12px;
+      border-radius: 7px;
+    }
+
+    .source-item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .source-thumb {
+      width: 84px;
+      height: 84px;
+      flex-shrink: 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+
+    .source-thumb img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .source-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .source-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--ink);
+      margin-top: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .source-title.expanded {
+      display: block;
+      -webkit-line-clamp: unset;
+    }
+
+    .source-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 7px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .source-cat {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toggle-title-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0;
+      margin-top: 2px;
+    }
+
+    .toggle-title-btn:hover { text-decoration: underline; }
+
+    .history-list {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .history-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .history-chip {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 11.5px;
+      color: var(--ink);
+      max-width: 280px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 480px) {
+      .product-grid { grid-template-columns: 1fr; }
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+
+    .product-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .card-action-btn {
+      flex: 1;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .card-action-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .grid-hint {
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-bottom: -6px;
+    }
+
+    .thumb-wrap {
+      height: 138px;
+      background: #ffffff;
+      border: 1px solid var(--surface-muted);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 10px;
+      position: relative;
+    }
+
+    .thumb-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .thumb-fallback {
+      width: 100%;
+      height: 100%;
+      background: var(--surface-muted);
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-soft);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-align: center;
+      padding: 8px;
+      gap: 4px;
+    }
+
+    .card-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 36px;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 9px;
+      border-top: 1px solid var(--surface-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .price {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .badge.muted {
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+    }
+
+    /* Footer nav */
+    .journey-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      margin-top: 4px;
+    }
+
+    .btn-ghost {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover:not(:disabled) { border-color: var(--border-strong); }
+    .btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 28px;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="eyebrow">Interactive System Walkthrough</div>
+        <h1>Amazon Beauty Recommendation Engine</h1>
+        <p class="subtitle">
+          A guided tour through four recommendation stages built on 2.02M Amazon Beauty reviews using pure NumPy, SQLite B-Tree indexing, and FastAPI.
+        </p>
+      </div>
+      <div class="header-actions">
+        <span class="status-pill" id="healthPill">
+          <span class="status-dot" id="healthDot"></span>
+          <span id="healthText">Loading engine status...</span>
+        </span>
+        <a class="btn-link" href="/docs" target="_blank">OpenAPI Docs</a>
+        <a class="btn-link" href="https://github.com/Ming3993/Amazon-Beauty-Product-Analysis-Recommendation-Foundation-" target="_blank">GitHub</a>
+      </div>
+    </header>
+
+    <nav class="stepper" id="stepper"></nav>
+
+    <main class="workspace">
+      <aside class="guide-panel" id="guidePanel"></aside>
+
+      <section class="output-panel">
+        <div class="telemetry-bar" id="telemetryBar">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <span class="endpoint-tag" id="endpointTag">Waiting for request...</span>
+            <span id="pinnedAsinSlot"></span>
+          </div>
+          <span class="latency-tag" id="latencyTag">-- ms</span>
+        </div>
+        <div id="contextSlot"></div>
+        <div class="grid-hint" id="gridHint"></div>
+        <div class="product-grid" id="productGrid"></div>
+        <div class="journey-nav">
+          <button class="btn-ghost" id="prevBtn" onclick="goStep(currentStep - 1)">&larr; Previous Stage</button>
+          <span style="font-size: 12px; color: var(--ink-soft);" id="stepCounter">Stage 1 of 4</span>
+          <button class="btn-primary" id="nextBtn" onclick="goStep(currentStep + 1)">Next Stage &rarr;</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STEPS = [
+      {
+        num: '01',
+        short: 'Cold-Start',
+        kpi: 'First-visit conversion',
+        title: 'First-Time Visitor (Cold-Start)',
+        what: 'Roughly 73.3% of shoppers in this dataset have only a single interaction. For unseen or anonymous users, the API serves a pre-computed Bayesian Weighted Average ranking directly from memory—paired with a catalog hygiene gate (verified brand, concise title, valid price/image, and >= 50 reviews) to suppress keyword-stuffed or incentivized-review listings.',
+        business: 'Removes the empty-shelf problem on landing pages and surfaces proven products with high rating volume, improving first-session click-through rate (CTR) without waiting for user history.',
+        kpiNote: 'Primary KPIs: Landing-page CTR, bounce rate, and sub-millisecond TTFB.',
+        inputLabel: 'User ID',
+        defaultValue: 'NEW_VISITOR_999',
+        presets: [
+          { label: 'Anonymous Visitor', value: 'NEW_VISITOR_999' },
+          { label: 'Single-Visit User', value: 'GUEST_ACCOUNT_01' }
+        ],
+        mode: 'recommend'
+      },
+      {
+        num: '02',
+        short: 'Personalization',
+        kpi: 'Retention & lifecycle',
+        title: 'Returning Buyer & RFM Routing',
+        what: 'Once a user has 2 or more interactions, the engine classifies them into an RFM segment (Recency, Frequency, Monetary) and retrieves candidate items from their recent purchase history using Markov transitions and co-occurrence rules—filtering out already-bought items and backfilling with Bayesian picks when sparse.',
+        business: 'Pairs relevance with lifecycle context. Marketing teams can reward Champions without blanket discounts, and target At-Risk buyers with win-back vouchers instead of wasting budget on churned accounts.',
+        kpiNote: 'Primary KPIs: Repeat purchase rate, churn reduction, and marketing ROI.',
+        inputLabel: 'User ID',
+        defaultValue: 'A00338282E99B8OR2JYTZ',
+        presets: [
+          { label: 'Champion (VIP)', value: 'A00338282E99B8OR2JYTZ' },
+          { label: 'Loyal Buyer', value: 'A0010876CNE3ILIM9HV0' },
+          { label: 'At-Risk Buyer', value: 'A004205218STRNUW6PPPA' }
+        ],
+        mode: 'recommend'
+      },
+      {
+        num: '03',
+        short: 'Next-Item',
+        kpi: 'Session retention',
+        title: 'Sequential Next-Item (Routine)',
+        what: 'Models directional purchase transitions (Item t -> Item t+1) within a 1 to 90 day window across 207,184 sequences using a first-order Markov transition matrix. It predicts what a shopper is likely to need next after buying or viewing the current product.',
+        business: 'Captures natural beauty routines (e.g., flat iron -> heat protectant, caffeine shampoo -> supplement). Placed on product detail pages and post-purchase emails to extend session depth and repeat visits.',
+        kpiNote: 'Primary KPIs: Pages per session, 30-day repeat rate, and email CTR.',
+        inputLabel: 'Product ASIN',
+        defaultValue: 'B001MA0QY2',
+        presets: [
+          { label: 'HSI Flat Iron', value: 'B001MA0QY2' },
+          { label: 'Hair Surge Shampoo', value: 'B007SZCG0C' },
+          { label: 'Dead Sea Mud Mask', value: 'B00IBS9QC6' }
+        ],
+        mode: 'next-item'
+      },
+      {
+        num: '04',
+        short: 'Basket Combo',
+        kpi: 'Average order value',
+        title: 'Frequently Bought Together',
+        what: 'Groups same-user, same-day reviews into 243,950 multi-item baskets and mines association rules ranked by Lift—measuring how much more often two items appear together compared to random chance (filtering out noise from generically popular items).',
+        business: 'Powers the classic "Frequently Bought Together" cross-sell module at checkout or cart drawer. Strong Lift pairs (e.g., nail pen + striping tape) encourage multi-item orders with minimal friction.',
+        kpiNote: 'Primary KPIs: Average Order Value (AOV), units per transaction, and attach rate.',
+        inputLabel: 'Product ASIN',
+        defaultValue: 'B004OHQR1Q',
+        presets: [
+          { label: 'Nail Art Pen', value: 'B004OHQR1Q' },
+          { label: 'Nail Striping Tape', value: 'B0069FDR96' },
+          { label: 'HSI Flat Iron', value: 'B001MA0QY2' }
+        ],
+        mode: 'basket-combo'
+      }
+    ];
+
+    let currentStep = 0;
+    let selectedAsin = null;
+    const stepInputs = {};
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function cleanTitle(raw) {
+      if (!raw) return 'Unknown Product';
+      let s = String(raw)
+        .replace(/&hearts;/gi, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/\s+/g, ' ')
+        .trim();
+      return s || 'Unknown Product';
+    }
+
+    function shortCategory(cat) {
+      if (!cat || cat === 'N/A') return '';
+      const parts = String(cat).split('>').map(p => p.trim()).filter(Boolean);
+      return parts.slice(-2).join(' › ');
+    }
+
+    function toggleSourceTitle(btn) {
+      const el = document.getElementById('sourceTitleEl');
+      if (!el) return;
+      const expanded = el.classList.toggle('expanded');
+      btn.textContent = expanded ? 'Show less' : 'Show full title';
+    }
+
+    function fallbackHtml(asin, brand) {
+      const label = brand && brand !== 'N/A' ? brand : 'No Image';
+      return `<div class="thumb-fallback"><span>${esc(label.slice(0, 18))}</span><span style="opacity:.7">${esc(asin)}</span></div>`;
+    }
+
+    function handleImgError(img, asin, brand) {
+      const wrap = img.parentElement;
+      if (wrap) wrap.innerHTML = fallbackHtml(asin, brand);
+    }
+
+    function renderThumb(url, asin, brand, cls = 'thumb-wrap') {
+      const safeAsin = esc(asin);
+      const safeBrand = esc(brand || '');
+      if (!url) {
+        return `<div class="${cls}">${fallbackHtml(asin, brand)}</div>`;
+      }
+      return `<div class="${cls}"><img src="${esc(url)}" alt="${safeAsin}" loading="lazy" referrerpolicy="no-referrer" onerror="handleImgError(this, '${safeAsin}', '${safeBrand}')" /></div>`;
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await fetch('/health');
+        const d = await res.json();
+        document.getElementById('healthDot').classList.add('ok');
+        document.getElementById('healthText').textContent =
+          `${Number(d.total_users_indexed).toLocaleString()} users · ${Number(d.total_products_indexed).toLocaleString()} items · ${d.memory_rss_mb} MB RAM`;
+      } catch {
+        document.getElementById('healthText').textContent = 'Engine unavailable';
+      }
+    }
+
+    function renderStepper() {
+      document.getElementById('stepper').innerHTML = STEPS.map((s, i) => `
+        <button class="step-tab ${i === currentStep ? 'active' : ''}" onclick="goStep(${i})">
+          <span class="step-num">STAGE ${s.num}</span>
+          <span class="step-title">${s.short}</span>
+          <span class="step-kpi">${s.kpi}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderGuide() {
+      const s = STEPS[currentStep];
+      const isItemStep = s.mode === 'next-item' || s.mode === 'basket-combo';
+      const initialVal = isItemStep
+        ? (selectedAsin || s.defaultValue)
+        : (stepInputs[currentStep] || s.defaultValue);
+      document.getElementById('guidePanel').innerHTML = `
+        <div class="eyebrow">Stage ${s.num} of 04</div>
+        <h2>${s.title}</h2>
+        <div class="guide-block" style="border-top:none; padding-top:0; margin-top:0;">
+          <div class="guide-label">What It Does</div>
+          <p class="guide-text">${s.what}</p>
+        </div>
+        <div class="guide-block">
+          <div class="guide-label">Business Impact</div>
+          <p class="guide-text">${s.business}</p>
+          <div class="kpi-box">${s.kpiNote}</div>
+        </div>
+        <div class="guide-block">
+          <div class="guide-label">Try It Live &middot; ${s.inputLabel}</div>
+          <div class="control-row">
+            <input id="queryInput" type="text" value="${esc(initialVal)}" onkeydown="if(event.key==='Enter') runCurrent()" />
+            <button class="btn-primary" onclick="runCurrent()">Run</button>
+          </div>
+          <div class="presets">
+            ${s.presets.map(p => `<button class="preset-btn" onclick="applyPreset('${esc(p.value)}')">${esc(p.label)}</button>`).join('')}
+          </div>
+        </div>
+      `;
+      renderPinnedAsin();
+    }
+
+    function renderPinnedAsin() {
+      const slot = document.getElementById('pinnedAsinSlot');
+      if (!slot) return;
+      if (!selectedAsin) {
+        slot.innerHTML = '';
+        return;
+      }
+      slot.innerHTML = `<span class="badge muted" style="display:inline-flex; align-items:center; gap:5px;">Pinned: ${esc(selectedAsin)} <button onclick="clearPinnedAsin()" style="background:none;border:none;cursor:pointer;color:inherit;font-size:12px;line-height:1;" title="Reset pinned ASIN">&times;</button></span>`;
+    }
+
+    function clearPinnedAsin() {
+      selectedAsin = null;
+      renderGuide();
+      runCurrent();
+    }
+
+    function applyPreset(val) {
+      document.getElementById('queryInput').value = val;
+      const s = STEPS[currentStep];
+      if (s.mode === 'next-item' || s.mode === 'basket-combo') {
+        selectedAsin = val;
+      } else {
+        stepInputs[currentStep] = val;
+      }
+      renderPinnedAsin();
+      runCurrent();
+    }
+
+    function exploreProduct(asin, targetStepIndex) {
+      if (!asin) return;
+      selectedAsin = asin;
+      goStep(targetStepIndex);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goStep(index) {
+      if (index < 0 || index >= STEPS.length) return;
+      currentStep = index;
+      renderStepper();
+      renderGuide();
+      document.getElementById('prevBtn').disabled = currentStep === 0;
+      const nextBtn = document.getElementById('nextBtn');
+      if (currentStep === STEPS.length - 1) {
+        nextBtn.textContent = 'Restart Walkthrough';
+        nextBtn.onclick = () => goStep(0);
+      } else {
+        nextBtn.innerHTML = 'Next Stage &rarr;';
+        nextBtn.onclick = () => goStep(currentStep + 1);
+      }
+      document.getElementById('stepCounter').textContent = `Stage ${currentStep + 1} of ${STEPS.length}`;
+      runCurrent();
+    }
+
+    async function runCurrent() {
+      const s = STEPS[currentStep];
+      const val = document.getElementById('queryInput').value.trim();
+      if (!val) return;
+      if (s.mode === 'next-item' || s.mode === 'basket-combo') {
+        selectedAsin = val;
+      } else {
+        stepInputs[currentStep] = val;
+      }
+      renderPinnedAsin();
+
+      const grid = document.getElementById('productGrid');
+      const ctx = document.getElementById('contextSlot');
+      grid.innerHTML = '<div class="empty-state">Querying serving engine...</div>';
+      ctx.innerHTML = '';
+
+      let url = '';
+      if (s.mode === 'recommend') url = `/recommend/${encodeURIComponent(val)}?top_k=6`;
+      if (s.mode === 'next-item') url = `/next-item/${encodeURIComponent(val)}?top_k=6`;
+      if (s.mode === 'basket-combo') url = `/basket-combo/${encodeURIComponent(val)}?top_k=6`;
+
+      document.getElementById('endpointTag').textContent = `GET ${url}`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok) {
+          document.getElementById('latencyTag').textContent = `${res.status} Error`;
+          grid.innerHTML = `<div class="empty-state">${esc(data.detail || 'No data available for this input.')}</div>`;
+          return;
+        }
+
+        document.getElementById('latencyTag').textContent = `${data.latency_ms} ms`;
+
+        if (s.mode === 'recommend') {
+          renderRecommendOutput(data);
+        } else if (s.mode === 'next-item') {
+          renderItemOutput(data, 'next-item');
+        } else {
+          renderItemOutput(data, 'basket-combo');
+        }
+      } catch (e) {
+        document.getElementById('latencyTag').textContent = 'Error';
+        grid.innerHTML = '<div class="empty-state">Could not reach the API endpoint.</div>';
+      }
+    }
+
+    function renderRecommendOutput(data) {
+      const ctx = document.getElementById('contextSlot');
+      const p = data.user_profile;
+      let html = `
+        <div class="context-card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
+            <div>
+              <div class="guide-label" style="margin-bottom:2px;">Detected Segment</div>
+              <div style="font-size:15px; font-weight:600;">${esc(data.user_segment)}</div>
+            </div>
+            <span class="badge">${esc(data.strategy_applied)}</span>
+          </div>
+      `;
+
+      if (p) {
+        html += `
+          <div class="rfm-grid">
+            <div class="metric-cell"><div class="m-label">Recency</div><div class="m-val">${p.recency_days}d ago</div></div>
+            <div class="metric-cell"><div class="m-label">Orders</div><div class="m-val">${p.frequency_orders}</div></div>
+            <div class="metric-cell"><div class="m-label">Est. Spend</div><div class="m-val">$${Number(p.estimated_spend_usd).toFixed(2)}</div></div>
+            <div class="metric-cell"><div class="m-label">Avg Rating</div><div class="m-val">${Number(p.avg_satisfaction).toFixed(1)} / 5</div></div>
+          </div>
+          <div class="action-note"><strong>Suggested Action:</strong> ${esc(p.business_action)}</div>
+        `;
+      }
+
+      if (data.recent_history && data.recent_history.length) {
+        html += `
+          <div class="history-list">
+            Recent purchases used as signal (excluded from results):
+            <div class="history-chips">
+              ${data.recent_history.map(h => {
+                const ct = cleanTitle(h.title);
+                return `<button class="history-chip" style="cursor:pointer;" onclick="exploreProduct('${esc(h.asin)}', 2)" title="Explore next-item for: ${esc(ct)}">${esc(ct)}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      html += '</div>';
+      ctx.innerHTML = html;
+
+      renderCards((data.recommendations || []).map(item => ({
+        ...item,
+        badgeText: item.strategy || 'Recommended',
+        badgeMuted: item.strategy === 'Bayesian Backfill'
+      })));
+    }
+
+    function renderItemOutput(data, mode) {
+      const isNext = mode === 'next-item';
+      const asin = isNext ? data.source_asin : data.target_asin;
+      const rawTitle = isNext ? data.source_title : data.target_title;
+      const title = cleanTitle(rawTitle);
+      const img = isNext ? data.source_image_url : data.target_image_url;
+      const brand = cleanTitle(isNext ? data.source_brand : data.target_brand);
+      const price = isNext ? data.source_price : data.target_price;
+      const cat = shortCategory(isNext ? data.source_category : data.target_category);
+      const items = isNext ? data.next_items : data.combo_items;
+      const safeAsin = esc(asin);
+      const needsToggle = title.length > 110;
+
+      document.getElementById('contextSlot').innerHTML = `
+        <div class="context-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+            <div class="guide-label" style="margin-bottom:0;">${isNext ? 'Anchor Product &middot; Current Item' : 'Anchor Product &middot; In Cart'}</div>
+            <button class="preset-btn" onclick="exploreProduct('${safeAsin}', ${isNext ? 3 : 2})">
+              ${isNext ? 'Switch to Basket Combo &rarr;' : '&larr; Switch to Next-Item'}
+            </button>
+          </div>
+          <div class="source-item">
+            ${renderThumb(img, asin, brand, 'source-thumb')}
+            <div class="source-body">
+              <div class="card-meta">${safeAsin}${brand && brand !== 'N/A' ? ' &middot; ' + esc(brand) : ''}</div>
+              <div class="source-title" id="sourceTitleEl" title="${esc(title)}">${esc(title)}</div>
+              ${needsToggle ? `<button class="toggle-title-btn" onclick="toggleSourceTitle(this)">Show full title</button>` : ''}
+              <div class="source-meta-row">
+                <span class="price">${price ? '$' + Number(price).toFixed(2) : 'Price N/A'}</span>
+                ${cat ? `<span class="source-cat">${esc(cat)}</span>` : ''}
+                <span style="margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:11px;">${(items || []).length} matches</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      renderCards((items || []).map(item => ({
+        ...item,
+        badgeText: isNext
+          ? `P=${(Number(item.probability) * 100).toFixed(1)}% (${item.transition_count})`
+          : `Lift ${Number(item.lift).toFixed(1)}x (${item.co_occurrence_count})`,
+        badgeMuted: false
+      })));
+    }
+
+    function renderCards(items) {
+      const grid = document.getElementById('productGrid');
+      const hint = document.getElementById('gridHint');
+      if (!items.length) {
+        hint.textContent = '';
+        grid.innerHTML = '<div class="empty-state">No recommendations matched for this query. Try one of the presets on the left.</div>';
+        return;
+      }
+      hint.textContent = 'Click any product to trace its next-item transitions, or jump straight to its basket combo.';
+      grid.innerHTML = items.map(item => {
+        const safeAsin = esc(item.asin);
+        const title = cleanTitle(item.title);
+        const brand = cleanTitle(item.brand);
+        return `
+        <article class="product-card" onclick="exploreProduct('${safeAsin}', ${currentStep === 3 ? 3 : 2})">
+          ${renderThumb(item.image_url, item.asin, brand)}
+          <div class="card-meta">${safeAsin}${brand && brand !== 'N/A' && brand !== 'Unknown Product' ? ' &middot; ' + esc(brand) : ''}</div>
+          <div class="card-title" title="${esc(title)}">${esc(title)}</div>
+          <div class="card-footer">
+            <span class="price">${item.price && Number(item.price) > 0 ? '$' + Number(item.price).toFixed(2) : 'N/A'}</span>
+            <span class="badge ${item.badgeMuted ? 'muted' : ''}">${esc(item.badgeText)}</span>
+          </div>
+          <div class="card-actions" onclick="event.stopPropagation()">
+            <button class="card-action-btn" onclick="exploreProduct('${safeAsin}', 2)">Next-Item &rarr;</button>
+            <button class="card-action-btn" onclick="exploreProduct('${safeAsin}', 3)">Combo &rarr;</button>
+          </div>
+        </article>
+      `;
+      }).join('');
+    }
+
+    checkHealth();
+    goStep(0);
+  </script>
+</body>
+</html>
