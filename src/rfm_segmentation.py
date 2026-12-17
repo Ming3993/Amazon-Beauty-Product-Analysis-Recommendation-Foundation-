@@ -30,29 +30,29 @@ DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "proc
 NPZ_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "processed", "dataset.npz")
 
 SEGMENT_STRATEGIES = {
-    "👑 Champions (Khách VIP)": {
-        "description": "Khách chi tiêu cao, mua nhiều và mới hoạt động gần đây.",
-        "action": "Tiếp đãi đặc quyền: Gợi ý sản phẩm cao cấp (ALS sâu), quà tri ân, không giảm giá tràn lan."
+    "Champions (VIP)": {
+        "description": "High spend, frequent purchases, and recently active.",
+        "action": "VIP loyalty perks, early access, and premium personalized ALS picks."
     },
-    "💎 Loyal (Khách thân thiết)": {
-        "description": "Mua sắm thường xuyên và đều đặn trong 1 năm qua.",
-        "action": "Cá nhân hóa theo gu: Gợi ý các sản phẩm mới ra mắt và combo chăm sóc chuyên sâu."
+    "Loyal Customers": {
+        "description": "Consistent repeat buyers over the past year.",
+        "action": "Cross-sell complementary items and curated routine bundles."
     },
-    "🌱 Promising (Khách tiềm năng mới)": {
-        "description": "Mới tương tác trong 6 tháng qua nhưng mới chỉ mua 1-2 món.",
-        "action": "Gợi ý bán kèm (Market Basket Analysis): Kích hoạt các combo giá tốt để biến họ thành khách quen."
+    "Promising (New & Active)": {
+        "description": "Recent first- or second-time buyers within the last 6 months.",
+        "action": "Market Basket combo suggestions to encourage repeat purchases."
     },
-    "⚠️ At-Risk (Nguy cơ rời bỏ - CẦN CỨU GẤP)": {
-        "description": "Trước đây từng mua rất nhiều (F >= 3), nhưng hơn 1 năm rồi không quay lại!",
-        "action": "Chiến dịch Win-Back: Tặng voucher giảm giá sâu, gợi ý Top sản phẩm hot nhất (Bayesian Average)."
+    "At-Risk (Churn Warning)": {
+        "description": "Previously frequent buyers (F >= 3) with no activity for over 1 year.",
+        "action": "Win-back campaigns with targeted vouchers and Bayesian bestsellers."
     },
-    "💤 Hibernating (Khách ngủ đông)": {
-        "description": "Mua 1-2 lần từ 6 tháng đến 2 năm trước và đang im lặng.",
-        "action": "Tiếp thị tự động theo mùa: Gửi thông báo các dịp lễ lớn (Black Friday, Tết)."
+    "Hibernating (180-730d)": {
+        "description": "Low-frequency buyers inactive for 6 to 24 months.",
+        "action": "Seasonal re-engagement emails with low marketing spend."
     },
-    "❌ Lost (Khách đã rời bỏ hoàn toàn)": {
-        "description": "Đã hơn 2 năm không tương tác và chỉ có 1-2 giao dịch cũ.",
-        "action": "Hạn chế chi phí marketing trực tiếp, ưu tiên ngân sách giữ chân nhóm At-Risk."
+    "Churned (> 2 Years)": {
+        "description": "Inactive for over 2 years with minimal historical spend.",
+        "action": "Exclude from high-cost paid retargeting to optimize budget."
     }
 }
 
@@ -126,12 +126,12 @@ class RFMSegmenter:
 
         # Lưu tên phân khúc cho từng user
         self.user_segments = np.empty(self.num_users, dtype=object)
-        self.user_segments[vip] = "👑 Champions (Khách VIP)"
-        self.user_segments[loyal] = "💎 Loyal (Khách thân thiết)"
-        self.user_segments[promising] = "🌱 Promising (Khách tiềm năng mới)"
-        self.user_segments[at_risk] = "⚠️ At-Risk (Nguy cơ rời bỏ - CẦN CỨU GẤP)"
-        self.user_segments[hibernating] = "💤 Hibernating (Khách ngủ đông)"
-        self.user_segments[lost] = "❌ Lost (Khách đã rời bỏ hoàn toàn)"
+        self.user_segments[vip] = "Champions (VIP)"
+        self.user_segments[loyal] = "Loyal Customers"
+        self.user_segments[promising] = "Promising (New & Active)"
+        self.user_segments[at_risk] = "At-Risk (Churn Warning)"
+        self.user_segments[hibernating] = "Hibernating (180-730d)"
+        self.user_segments[lost] = "Churned (> 2 Years)"
 
     def get_summary(self):
         """Trả về thống kê số lượng và tỷ lệ % từng phân khúc."""
@@ -196,8 +196,8 @@ def demo_user_profile(segmenter, target_user_id=None):
         prof = segmenter.get_user_profile(target_user_id)
     else:
         # Lấy thử 1 VIP user và 1 At-Risk user để demo
-        vip_idx = np.where(segmenter.user_segments == "👑 Champions (Khách VIP)")[0][0]
-        at_risk_idx = np.where(segmenter.user_segments == "⚠️ At-Risk (Nguy cơ rời bỏ - CẦN CỨU GẤP)")[0][0]
+        vip_idx = np.where(segmenter.user_segments == "Champions (VIP)")[0][0]
+        at_risk_idx = np.where(segmenter.user_segments == "At-Risk (Churn Warning)")[0][0]
         prof_vip = segmenter.get_user_profile(vip_idx)
         prof_at_risk = segmenter.get_user_profile(at_risk_idx)
 
