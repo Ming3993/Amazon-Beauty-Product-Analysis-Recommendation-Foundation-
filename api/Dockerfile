@@ -13,17 +13,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy source code and data assets
+# Copy source code and API assets
 COPY src/ ./src/
 COPY api/ ./api/
-COPY data/processed/ ./data/processed/
+RUN chmod +x /app/api/entrypoint.sh && mkdir -p /app/data/processed /app/data/raw
 
-# Expose FastAPI port
-EXPOSE 8000
+# Expose FastAPI port (8000 local, 7860 on Hugging Face Spaces)
+EXPOSE 8000 7860
 
 # Health check
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://localhost:{os.environ.get(\"PORT\", \"8000\")}/health')"
 
-# Run uvicorn server
-CMD ["uvicorn", "api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+# Run startup bootstrap and uvicorn server
+CMD ["/app/api/entrypoint.sh"]
